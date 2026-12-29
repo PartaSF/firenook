@@ -517,7 +517,7 @@ fn config_durability(state: &StorageState) -> StorageDurability {
 }
 
 /// Syncs a freshly written file now under per-commit durability, or defers
-/// it to the next flush under write-behind.
+/// it to the next flush under write-behind, if there is to be one.
 async fn settle_written_file(
     state: &StorageState,
     file: &mut tokio::fs::File,
@@ -525,7 +525,7 @@ async fn settle_written_file(
 ) -> Result<(), StorageApiError> {
     match config_durability(state) {
         StorageDurability::PerCommit => file.sync_all().await.map_err(io_error),
-        StorageDurability::WriteBehind { .. } => {
+        StorageDurability::WriteBehind { .. } | StorageDurability::Never => {
             // tokio performs file writes on a blocking thread; `flush` waits
             // for them to reach the kernel without asking the drive to sync.
             file.flush().await.map_err(io_error)?;

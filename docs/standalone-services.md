@@ -21,7 +21,7 @@ start), `--single_project_mode`, `--websocket_port` (the rules' request
 stream) and `--functions_emulator HOST:PORT` (Firestore triggers delivered
 to a Functions host). The data is in memory unless `--data-dir DIR` keeps it
 on disk (with a write-ahead journal; `--no-wal`, `--durability
-write-behind|per-commit` and `--redb-cache-size BYTES` tune it).
+write-behind|per-commit|never` and `--redb-cache-size BYTES` tune it).
 `--database-edition enterprise` serves an Enterprise-edition database,
 `--strict-indexes` refuses, as production does, a query that needs an index
 the current directory's `firestore.indexes.json` does not declare, and

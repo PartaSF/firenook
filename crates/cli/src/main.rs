@@ -269,6 +269,9 @@ enum Durability {
     WriteBehind,
     /// Sync every commit before acknowledging it.
     PerCommit,
+    /// Never wait on the drive. A clean stop saves the data; a process that
+    /// dies loses it.
+    Never,
 }
 
 impl Durability {
@@ -278,6 +281,7 @@ impl Durability {
                 interval: DEFAULT_WRITE_BEHIND_INTERVAL,
             },
             Self::PerCommit => DiskDurability::PerCommit,
+            Self::Never => DiskDurability::Never,
         }
     }
 }
@@ -1774,6 +1778,7 @@ fn report_firestore_configuration(
         let durability = match arguments.durability {
             Durability::WriteBehind => "write-behind durability",
             Durability::PerCommit => "per-commit durability",
+            Durability::Never => "no durability",
         };
         eprintln!(
             "firenook Firestore persistence: {} ({journal}, {durability}, redb cache {} bytes)",

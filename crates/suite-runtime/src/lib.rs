@@ -1868,6 +1868,7 @@ const fn storage_durability(durability: DiskDurability) -> StorageDurability {
     match durability {
         DiskDurability::PerCommit => StorageDurability::PerCommit,
         DiskDurability::WriteBehind { interval } => StorageDurability::WriteBehind { interval },
+        DiskDurability::Never => StorageDurability::Never,
     }
 }
 

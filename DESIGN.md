@@ -69,7 +69,11 @@ commits; the journal's framing and CRCs end replay at a torn tail. A flush
 failure marks the store as requiring a restart, exactly like a failed commit.
 `DiskDurability::PerCommit` keeps the previous behaviour (sync the journal,
 durable redb commit, checkpoint, on every commit) as the `--durability
-per-commit` opt-in.
+per-commit` opt-in. `DiskDurability::Never` (`--durability never`) keeps no
+journal and starts no flusher, in Firestore and Storage alike. The write-behind
+flush holds the store's lock while it syncs, so on a drive other work keeps
+busy every request waits for it; a test run has nothing to save and takes this
+mode instead. A clean stop still commits durably.
 
 Storage follows the same contract with its own `metadata.journal`: each
 metadata mutation is journaled with a `write`, committed to redb without a

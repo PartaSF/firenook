@@ -29,6 +29,7 @@ export function durabilityNote(durability: string): string | undefined {
   if (durability === 'write-behind')
     return 'a commit answers once journaled; the disk is synced every second and at shutdown'
   if (durability === 'per-commit') return 'each commit reaches the disk before it answers'
+  if (durability === 'never') return 'nothing waits for the disk; a crash loses the data'
   return undefined
 }
 

@@ -27,6 +27,6 @@ importedFrom: string | null,
  */
 exportOnExit: string | null, 
 /**
- * `write-behind` or `per-commit` (`--durability`).
+ * `write-behind`, `per-commit` or `never` (`--durability`).
  */
 durability: string, };

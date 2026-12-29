@@ -41,6 +41,10 @@ pub enum StorageDurability {
         /// Maximum age of an unflushed mutation.
         interval: Duration,
     },
+    /// Nothing is journaled, synced or flushed, so no request waits on the
+    /// drive. A clean stop still saves the metadata; a process that dies
+    /// loses it.
+    Never,
 }
 
 impl Default for StorageDurability {
@@ -314,7 +318,7 @@ impl MetadataStore {
 
     /// Records an object file whose bytes were written without a sync; the
     /// next flush syncs it before the metadata that references it is made
-    /// durable. A no-op under per-commit durability.
+    /// durable. A no-op unless a flush will come (write-behind).
     pub(super) fn note_unsynced_file(&self, path: PathBuf) {
         if let Some(state) = &self.write_behind {
             lock(state).pending_files.push(path);
@@ -469,7 +473,9 @@ impl MetadataStore {
         transaction
             .set_durability(match self.durability {
                 StorageDurability::PerCommit => Durability::Immediate,
-                StorageDurability::WriteBehind { .. } => Durability::None,
+                StorageDurability::WriteBehind { .. } | StorageDurability::Never => {
+                    Durability::None
+                }
             })
             .map_err(error)?;
         {
@@ -560,7 +566,9 @@ impl MetadataStore {
         transaction
             .set_durability(match self.durability {
                 StorageDurability::PerCommit => Durability::Immediate,
-                StorageDurability::WriteBehind { .. } => Durability::None,
+                StorageDurability::WriteBehind { .. } | StorageDurability::Never => {
+                    Durability::None
+                }
             })
             .map_err(error)?;
         {

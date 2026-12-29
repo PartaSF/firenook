@@ -172,6 +172,7 @@ test('options preserve argv; no ignored flags, duplicate options or shell interp
   assert.throws(() => parseOptions(['--no-diagnostics=false']));
   for (const args of [['--wat'],['-x'],['--project'],['--project=a','--project=b'],['--resume-state=false'],['--durability','eventually'],['--log-verbosity','LOUD'],['-r','--shallow'],['--functions','--no-functions']]) assert.throws(()=>parseOptions(args));
   assert.equal(parseOptions(['--durability=per-commit']).options.durability, 'per-commit');
+  assert.equal(parseOptions(['--durability=never']).options.durability, 'never');
 });
 test('official short aliases, compatibility switches and bare positionals are parsed', () => {
   const parsed = parseOptions(['-P','demo-a','-c','other/firebase.json','--non-interactive','--json','--log-verbosity','debug','-r','-f','users','x']);

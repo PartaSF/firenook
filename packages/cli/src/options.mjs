@@ -24,7 +24,7 @@ export const KEPT_SERVICES = ['firestore', 'auth', 'storage'];
 export const keepsData = services => KEPT_SERVICES.every(name => [...services].includes(name));
 
 const values = new Set(['project', 'config', 'import', 'only', 'state-dir', 'host', 'allowed-hosts', 'minimum-functions', 'storage-bucket', 'firestore-websocket-port', 'logging-port', 'eventarc-port', 'tasks-port', 'hub-port', 'durability', 'instance', 'data', 'event-data', 'params', 'auth', 'resource', 'event-type', 'region', 'method', 'log-verbosity', 'alias', 'add', 'unalias', 'database', 'agent', 'language']);
-const durabilities = new Set(['write-behind', 'per-commit']);
+const durabilities = new Set(['write-behind', 'per-commit', 'never']);
 const switches = new Set(['resume-state', 'keep-data', 'no-diagnostics', 'strict-indexes', 'help', 'offline', 'non-interactive', 'json', 'force', 'debug', 'ui', 'plain', 'adopt', 'dry-run', 'recursive', 'shallow', 'all-collections', 'clear', 'functions', 'no-functions', 'no-copy', 'build', 'yes', 'no-install', 'no-pin']);
 // Optional-value options: a bare flag or --name=value.
 const optionalValues = new Set(['inspect-functions']);
@@ -72,7 +72,7 @@ export function parseOptions(argv) {
     }
   }
   if (options.durability !== undefined && !durabilities.has(options.durability)) {
-    throw new Error(`--durability must be write-behind (default) or per-commit, not ${options.durability}`);
+    throw new Error(`--durability must be write-behind (default), per-commit or never, not ${options.durability}`);
   }
   if (options['log-verbosity'] !== undefined) {
     options['log-verbosity'] = String(options['log-verbosity']).toUpperCase();
