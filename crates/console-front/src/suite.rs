@@ -86,7 +86,7 @@ pub struct DataFacts {
     pub imported_from: Option<String>,
     /// Where the suite exports on exit (`--export-on-exit`), when set.
     pub export_on_exit: Option<String>,
-    /// `write-behind` or `per-commit` (`--durability`).
+    /// `write-behind`, `per-commit` or `never` (`--durability`).
     pub durability: String,
 }
 

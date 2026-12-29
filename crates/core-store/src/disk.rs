@@ -93,10 +93,10 @@ pub const DEFAULT_WRITE_BEHIND_INTERVAL: Duration = Duration::from_secs(1);
 
 /// When an acknowledged commit becomes durable against power loss.
 ///
-/// Both modes survive the emulator process dying: every commit is appended
-/// to the journal with a plain `write` before it is acknowledged, and the
-/// operating system keeps those bytes even when the process does not. They
-/// differ only in when `fsync` runs.
+/// `PerCommit` and `WriteBehind` survive the emulator process dying: every
+/// commit is appended to the journal with a plain `write` before it is
+/// acknowledged, and the operating system keeps those bytes even when the
+/// process does not. They differ only in when `fsync` runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DiskDurability {
     /// Every commit syncs the journal and commits redb durably before it is
@@ -112,6 +112,10 @@ pub enum DiskDurability {
         /// Maximum age of an unflushed commit.
         interval: Duration,
     },
+    /// Commits are neither journaled nor flushed, so none waits on the
+    /// drive. A clean stop still saves them; a process that dies loses them.
+    /// For data nothing will read again, such as a test run's.
+    Never,
 }
 
 impl Default for DiskDurability {
@@ -317,7 +321,9 @@ impl DiskStore {
         let inner = Arc::new(Mutex::new(DiskState {
             memory,
             database,
-            journal: journal.map(|(journal, _)| journal),
+            journal: journal
+                .map(|(journal, _)| journal)
+                .filter(|_| options.durability != DiskDurability::Never),
             cache_size_bytes: options.cache_size_bytes,
             requires_restart: false,
             durability: options.durability,
@@ -1558,7 +1564,7 @@ struct DiskState {
     cache_size_bytes: usize,
     requires_restart: bool,
     durability: DiskDurability,
-    /// Commits acknowledged since the last durable flush (write-behind only).
+    /// Commits acknowledged since the last durable flush.
     unflushed: bool,
     /// The field index is maintained by every commit and read by queries.
     field_indexes: bool,
@@ -1567,7 +1573,7 @@ struct DiskState {
 const fn redb_durability(durability: DiskDurability) -> Durability {
     match durability {
         DiskDurability::PerCommit => Durability::Immediate,
-        DiskDurability::WriteBehind { .. } => Durability::None,
+        DiskDurability::WriteBehind { .. } | DiskDurability::Never => Durability::None,
     }
 }
 
@@ -3919,6 +3925,28 @@ mod tests {
             );
         }
         assert_eq!(journal_len(&directory), 0, "replay checkpoints the journal");
+    }
+
+    #[test]
+    fn never_durable_commits_leave_the_drive_alone_until_a_clean_stop() {
+        let directory = TestDirectory::new();
+        let options = DiskOptions {
+            durability: DiskDurability::Never,
+            ..DiskOptions::default()
+        };
+        {
+            let store = DiskStore::open(directory.path(), options).expect("open");
+            store.commit(&[set("items/one", 1)]).expect("commit");
+            assert!(store.snapshot().get(&key("items/one")).is_some());
+            assert_eq!(journal_len(&directory), 0, "nothing is journaled");
+            // Longer than the default flusher waits between flushes.
+            thread::sleep(DEFAULT_WRITE_BEHIND_INTERVAL + Duration::from_millis(500));
+            assert!(store.has_unflushed_commits(), "nothing flushes behind it");
+            store.flush().expect("a stop's flush");
+        }
+        let reopened = DiskStore::open(directory.path(), DiskOptions::default()).expect("reopen");
+        assert_eq!(reopened.revision().get(), 1);
+        assert!(reopened.snapshot().get(&key("items/one")).is_some());
     }
 
     #[test]

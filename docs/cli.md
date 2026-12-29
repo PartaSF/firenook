@@ -89,7 +89,7 @@ their service), `--import DIR` (a seed: an official export),
 `--export-on-exit[=DIR]` (an export on the way out, into the `--import`
 directory without `DIR`), `--keep-data`, `--state-dir DIR` and
 `--resume-state` ([Data and state](data-and-state.md)),
-`--durability write-behind|per-commit`, `--storage-bucket target=bucket`
+`--durability write-behind|per-commit|never`, `--storage-bucket target=bucket`
 (repeatable), `--host HOST`, `--allowed-hosts NAME,...` ([The
 console](console.md)), `--ui`, `--minimum-functions N`,
 `--inspect-functions[=PORT]`, `--offline` ([Functions and

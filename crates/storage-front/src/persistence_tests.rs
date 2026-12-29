@@ -254,6 +254,26 @@ fn write_behind_journals_each_change_and_replays_it_after_a_drop_without_flush()
 }
 
 #[test]
+fn never_durable_changes_keep_no_journal_and_survive_a_clean_stop() {
+    let root = root("never");
+    write_json_atomic(&root.join("metadata.json"), &StorageData::default()).unwrap();
+    let value = object(0);
+    let key = object_key(&value.bucket, &value.name);
+    {
+        let (store, mut data) =
+            metadata::MetadataStore::open(&root, StorageDurability::Never).unwrap();
+        store.note_unsynced_file(root.join("object.bin"));
+        data.objects.insert(key.clone(), value);
+        store.update(&data, metadata::Change::Object(&key)).unwrap();
+        assert!(!store.has_unflushed(), "no flush waits on the drive");
+        assert!(!root.join("metadata.journal").exists());
+    }
+    let (_, data) = metadata::MetadataStore::open(&root, StorageDurability::PerCommit).unwrap();
+    assert!(data.objects.contains_key(&key));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
 fn write_behind_flush_syncs_pending_object_files_and_tolerates_deleted_ones() {
     let root = root("pending-files");
     write_json_atomic(&root.join("metadata.json"), &StorageData::default()).unwrap();

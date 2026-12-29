@@ -62,7 +62,7 @@ Start/exec: --only auth,functions,firestore,storage,pubsub (extensions=functions
   logging follow their parent), --import DIR, --export-on-exit[=DIR], --keep-data (keep the data between
   runs in .firenook/state, with or without --import), --state-dir DIR, --resume-state,
   --storage-bucket target=bucket (repeatable), --host HOST, --allowed-hosts NAME,..., --ui,
-  --minimum-functions N, --inspect-functions[=PORT], --offline, --durability write-behind|per-commit,
+  --minimum-functions N, --inspect-functions[=PORT], --offline, --durability write-behind|per-commit|never,
   --no-diagnostics, --strict-indexes, --firestore-websocket-port N, --hub-port N, --logging-port N,
   --eventarc-port N, --tasks-port N, --plain (the log a pipe or CI gets), --build (each codebase's build:watch).
 

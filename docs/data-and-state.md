@@ -138,6 +138,9 @@ emulator loses nothing; only a kernel crash or power cut can lose the last
 second of writes, and the state stays consistent. `--durability per-commit`
 syncs every write before acknowledging it, at the drive's flush latency
 (typically 10 to 30 ms per write) instead of under a millisecond.
+`--durability never` journals and syncs nothing, so no write waits on a busy
+drive: for a test run whose data nobody reads again. A clean stop still saves
+it; killing the emulator loses it.
 
 A stop at any moment, even while the data is still opening, closes the data
 cleanly: a check of the seed or a repair is abandoned, an import into a fresh

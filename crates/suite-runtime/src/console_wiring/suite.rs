@@ -53,6 +53,7 @@ pub(crate) fn data_facts(config: &SuiteConfig, resumed: bool) -> DataFacts {
         durability: match config.durability {
             DiskDurability::PerCommit => "per-commit",
             DiskDurability::WriteBehind { .. } => "write-behind",
+            DiskDurability::Never => "never",
         }
         .to_owned(),
     }
